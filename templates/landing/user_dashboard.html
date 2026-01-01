@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>{{ page_title }}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --secondary: #8b5cf6;
+      --accent: #ec4899;
+      --light: #f8fafc;
+      --dark: #0f172a;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --card-bg: rgba(255, 255, 255, 0.05);
+      --card-border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: var(--light);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Glowing effect */
+    .glow {
+      position: relative;
+    }
+
+    .glow::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      background: linear-gradient(45deg, var(--primary), var(--secondary), var(--accent), var(--primary));
+      border-radius: inherit;
+      z-index: -1;
+      animation: glowing 3s linear infinite;
+    }
+
+    .glow-sm::before {
+      border-radius: 8px;
+    }
+
+    .glow-lg::before {
+      border-radius: 16px;
+    }
+
+    @keyframes glowing {
+      0% { opacity: 0.5; }
+      50% { opacity: 1; }
+      100% { opacity: 0.5; }
+    }
+
+    /* Blur effects */
+    .blur-bg {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .floating {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    /* Shadows */
+    .shadow-deep {
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .shadow-primary {
+      box-shadow: 0 4px 20px 0 rgba(99, 102, 241, 0.3);
+    }
+
+    .shadow-secondary {
+      box-shadow: 0 4px 20px 0 rgba(139, 92, 246, 0.3);
+    }
+
+    .shadow-accent {
+      box-shadow: 0 4px 20px 0 rgba(236, 72, 153, 0.3);
+    }
+
+    /* Transitions */
+    .transition-all {
+      transition: all 0.3s ease;
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      padding: 20px 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .logo span {
+      color: var(--primary);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+    }
+
+    .nav-links a {
+      color: var(--light);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(45deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    /* Dashboard Layout */
+    .dashboard-layout {
+      display: flex;
+      min-height: calc(100vh - 100px);
+    }
+
+    .sidebar {
+      width: 220px;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(10px);
+      border-right: 1px solid var(--card-border);
+      padding: 30px 0;
+      height: calc(100vh - 100px);
+      position: sticky;
+      top: 100px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+    }
+
+    .sidebar-menu li {
+      margin-bottom: 5px;
+    }
+
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #cbd5e1;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      border-left: 3px solid transparent;
+    }
+
+    .sidebar-menu a:hover, .sidebar-menu a.active {
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--primary);
+      border-left: 3px solid var(--primary);
+    }
+
+    .sidebar-menu i {
+      margin-right: 10px;
+      width: 20px;
+      text-align: center;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 30px;
+    }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .dashboard-title {
+      font-size: 2rem;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .stat-card h3 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      color: var(--primary);
+    }
+
+    .stat-card p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    .stat-icon {
+      align-self: center;
+      font-size: 1.8rem;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .content-section {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 30px;
+      backdrop-filter: blur(10px);
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+
+    .api-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      margin-bottom: 15px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .api-info {
+      flex: 1;
+    }
+
+    .api-info h4 {
+      margin-bottom: 5px;
+    }
+
+    .api-info p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    .api-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .status {
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-active {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--success);
+    }
+
+    .status-inactive {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger);
+    }
+
+    /* Footer */
+    footer {
+      padding: 30px 0;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--card-border);
+      margin-top: 40px;
+    }
+
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .copyright {
+      color: #94a3b8;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .dashboard-layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+      }
+
+      .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .api-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+
+      .api-actions {
+        align-self: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <nav class="navbar">
+        <a href="/" class="logo">API<span>Manager</span></a>
+        <div class="nav-links">
+          <a href="/"><i class="fas fa-home"></i> Home</a>
+          <a href="/dashboard/"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+          <a href="#"><i class="fas fa-cog"></i> Settings</a>
+        </div>
+        <div class="user-info">
+          <div class="user-avatar">U</div>
+          <span>User Name</span>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <ul class="sidebar-menu">
+        <li><a href="/dashboard/user/" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+        <li><a href="#"><i class="fas fa-plug"></i> My APIs</a></li>
+        <li><a href="#"><i class="fas fa-history"></i> History</a></li>
+        <li><a href="#"><i class="fas fa-chart-line"></i> Analytics</a></li>
+        <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+        <li><a href="#"><i class="fas fa-question-circle"></i> Support</a></li>
+      </ul>
+    </aside>
+
+    <main class="main-content">
+      <div class="dashboard-header">
+        <h1 class="dashboard-title">User Dashboard</h1>
+        <div class="actions">
+          <button class="btn btn-primary"><i class="fas fa-plus"></i> Create API</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-plug"></i></div>
+          <h3>12</h3>
+          <p>My APIs</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-bolt"></i></div>
+          <h3>1,248</h3>
+          <p>Requests</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+          <h3>98%</h3>
+          <p>Success Rate</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-clock"></i></div>
+          <h3>124ms</h3>
+          <p>Avg. Response</p>
+        </div>
+      </div>
+
+      <div class="content-section">
+        <h2 class="section-title">My APIs</h2>
+        <div class="api-card">
+          <div class="api-info">
+            <h4>User Management API</h4>
+            <p>POST /api/users/create</p>
+          </div>
+          <div class="api-status">
+            <span class="status status-active">Active</span>
+          </div>
+          <div class="api-actions">
+            <button class="btn btn-outline btn-sm">Test</button>
+            <button class="btn btn-primary btn-sm">Edit</button>
+          </div>
+        </div>
+        <div class="api-card">
+          <div class="api-info">
+            <h4>Product Catalog API</h4>
+            <p>GET /api/products/list</p>
+          </div>
+          <div class="api-status">
+            <span class="status status-active">Active</span>
+          </div>
+          <div class="api-actions">
+            <button class="btn btn-outline btn-sm">Test</button>
+            <button class="btn btn-primary btn-sm">Edit</button>
+          </div>
+        </div>
+        <div class="api-card">
+          <div class="api-info">
+            <h4>Payment Processing API</h4>
+            <p>POST /api/payments/process</p>
+          </div>
+          <div class="api-status">
+            <span class="status status-inactive">Inactive</span>
+          </div>
+          <div class="api-actions">
+            <button class="btn btn-outline btn-sm">Test</button>
+            <button class="btn btn-primary btn-sm">Edit</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-section">
+        <h2 class="section-title">Recent Activity</h2>
+        <div class="api-card">
+          <div class="api-info">
+            <h4>API Test</h4>
+            <p>Tested User Management API - Success</p>
+          </div>
+          <div class="api-status">
+            <span class="status status-active">Success</span>
+          </div>
+          <div class="api-actions">
+            <span>2 hours ago</span>
+          </div>
+        </div>
+        <div class="api-card">
+          <div class="api-info">
+            <h4>API Created</h4>
+            <p>Created Product Catalog API</p>
+          </div>
+          <div class="api-status">
+            <span class="status status-active">Created</span>
+          </div>
+          <div class="api-actions">
+            <span>1 day ago</span>
+          </div>
+        </div>
+        <div class="api-card">
+          <div class="api-info">
+            <h4>API Updated</h4>
+            <p>Updated Payment Processing API</p>
+          </div>
+          <div class="api-status">
+            <span class="status status-active">Updated</span>
+          </div>
+          <div class="api-actions">
+            <span>2 days ago</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="copyright">
+          &copy; 2026 API Manager. All rights reserved.
+        </div>
+        <div class="footer-links">
+          <a href="#">Privacy Policy</a> |
+          <a href="#">Terms of Service</a> |
+          <a href="#">Support</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Add active class to clicked sidebar items
+    document.querySelectorAll('.sidebar-menu a').forEach(item => {
+      item.addEventListener('click', function(e) {
+        document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // Add hover effects to stat cards
+    document.querySelectorAll('.stat-card').forEach(card => {
+      card.addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-5px)';
+      });
+      
+      card.addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+      });
+    });
+  </script>
+</body>
+</html>

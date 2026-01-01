@@ -1,0 +1,137 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+{% load dashboard_extras %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-header pb-0">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+            <div class="mb-3 mb-md-0">
+              <h5 class="mb-0">API Response Visualizer</h5>
+              <p class="text-sm mb-0">Auto-generated table from API response</p>
+            </div>
+            <div class="d-flex">
+              <a href="javascript:;" class="btn btn-sm btn-primary btn-icon-split me-2" id="export-csv">
+                <span class="btn-inner--icon"><i class="ni ni-fat-add"></i></span>
+                <span class="btn-inner--text">Export CSV</span>
+              </a>
+              <a href="javascript:;" class="btn btn-sm btn-success btn-icon-split" id="export-json">
+                <span class="btn-inner--icon"><i class="ni ni-fat-add"></i></span>
+                <span class="btn-inner--text">Export JSON</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="card-body px-0 pt-0 pb-2">
+          <div class="table-responsive p-0">
+            <table class="table align-items-center mb-0" id="response-table">
+              <thead>
+                <tr>
+                  {% for field in schema %}
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">{{ field|upper }}</th>
+                  {% endfor %}
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in data %}
+                <tr>
+                  {% for field in schema %}
+                  <td class="text-sm font-weight-bold">{{ row|get_item:field }}</td>
+                  {% endfor %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header pb-0">
+          <h6>Response Schema</h6>
+        </div>
+        <div class="card-body">
+          <ul class="list-group">
+            {% for field in schema %}
+            <li class="list-group-item border-0 ps-0">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" value="" id="flexCheck{{ forloop.counter }}" checked>
+                <label class="form-check-label font-weight-bold" for="flexCheck{{ forloop.counter }}">
+                  {{ field }}
+                </label>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header pb-0">
+          <h6>Raw Response</h6>
+        </div>
+        <div class="card-body">
+          <pre class="bg-light p-3 rounded" style="max-height: 400px; overflow-y: auto;">{{ response_json }}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  {% include "includes/footer.html" %}
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'custom/effects.js' %}"></script>
+<script>
+  // Export functionality
+  document.getElementById('export-csv').addEventListener('click', function() {
+    alert('CSV export would be implemented here');
+  });
+  
+  document.getElementById('export-json').addEventListener('click', function() {
+    // Get the raw JSON from the pre element
+    const rawJsonElement = document.querySelector('.card-body pre');
+    const dataStr = rawJsonElement.textContent;
+    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+    
+    const exportFileDefaultName = 'api_response.json';
+    
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
+  });
+  
+  // Add search functionality to the table (if search input exists)
+  // Note: The base template navbar search input might not be easily accessible or have the same class
+  // We'll rely on the base template potentially exposing a search functionality or adding one specifically here if needed.
+  // For now, let's keep the logic simple or adapt it.
+  
+  const searchInput = document.querySelector('.input-group input');
+  if (searchInput) {
+      searchInput.addEventListener('input', function() {
+          const searchTerm = this.value.toLowerCase();
+          const tableRows = document.querySelectorAll('#response-table tbody tr');
+          
+          tableRows.forEach(row => {
+            const rowText = row.textContent.toLowerCase();
+            if (rowText.includes(searchTerm)) {
+              row.style.display = '';
+            } else {
+              row.style.display = 'none';
+            }
+          });
+        });
+  }
+</script>
+{% endblock extra_js %}

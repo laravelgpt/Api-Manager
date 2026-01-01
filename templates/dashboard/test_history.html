@@ -1,0 +1,206 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-header pb-0">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+            <h6 class="mb-3 mb-md-0">API Test History</h6>
+            <div class="input-group w-100 w-md-30">
+                <span class="input-group-text text-body"><i class="fas fa-search" aria-hidden="true"></i></span>
+                <input type="text" class="form-control" placeholder="Search logs..." id="search-logs">
+            </div>
+          </div>
+        </div>
+        <div class="card-body px-0 pt-0 pb-2">
+          <div class="table-responsive p-0">
+            <table class="table align-items-center mb-0" id="logs-table">
+              <thead>
+                <tr>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">API Name</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Method</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Status</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Time (s)</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Success</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2" style="min-width: 140px;">Date</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for log in logs %}
+                <tr>
+                  <td>
+                    <div class="d-flex px-2 py-1">
+                      <div class="d-flex flex-column justify-content-center">
+                        <h6 class="mb-0 text-sm">{{ log.api.name }}</h6>
+                        <p class="text-xs text-secondary mb-0">{{ log.request_url|truncatechars:50 }}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <p class="text-xs font-weight-bold mb-0">{{ log.request_method }}</p>
+                  </td>
+                  <td>
+                    <p class="text-xs font-weight-bold mb-0">{{ log.status }}</p>
+                  </td>
+                  <td>
+                    <p class="text-xs font-weight-bold mb-0">{{ log.execution_time|floatformat:3 }}</p>
+                  </td>
+                  <td class="align-middle text-sm">
+                    {% if log.is_success %}
+                    <span class="badge badge-sm bg-gradient-success">Success</span>
+                    {% else %}
+                    <span class="badge badge-sm bg-gradient-danger">Failed</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <span class="text-secondary text-xs font-weight-bold">{{ log.created_at|date:"M d, Y H:i" }}</span>
+                  </td>
+                  <td class="align-middle">
+                    <a href="javascript:;" class="text-secondary font-weight-bold text-xs" data-bs-toggle="modal" data-bs-target="#logDetailsModal" data-log-id="{{ log.id }}">
+                      View Details
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Log Details Modal -->
+  <div class="modal fade" id="logDetailsModal" tabindex="-1" aria-labelledby="logDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="logDetailsModalLabel">Log Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h6>Request Information</h6>
+              <table class="table table-sm">
+                <tr>
+                  <td><strong>Method:</strong></td>
+                  <td id="modal-method"></td>
+                </tr>
+                <tr>
+                  <td><strong>URL:</strong></td>
+                  <td id="modal-url"></td>
+                </tr>
+                <tr>
+                  <td><strong>Status:</strong></td>
+                  <td id="modal-status"></td>
+                </tr>
+                <tr>
+                  <td><strong>Execution Time:</strong></td>
+                  <td id="modal-execution-time"></td>
+                </tr>
+                <tr>
+                  <td><strong>Success:</strong></td>
+                  <td id="modal-success"></td>
+                </tr>
+              </table>
+            </div>
+            <div class="col-md-6">
+              <h6>Additional Information</h6>
+              <table class="table table-sm">
+                <tr>
+                  <td><strong>Date:</strong></td>
+                  <td id="modal-date"></td>
+                </tr>
+                <tr>
+                  <td><strong>Log ID:</strong></td>
+                  <td id="modal-log-id"></td>
+                </tr>
+                <tr>
+                  <td><strong>Error:</strong></td>
+                  <td id="modal-error"></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+          
+          <div class="mt-4">
+            <h6>Request Headers</h6>
+            <pre id="modal-request-headers" class="bg-light p-3 rounded" style="max-height: 200px; overflow-y: auto;"></pre>
+          </div>
+          
+          <div class="mt-4">
+            <h6>Request Body</h6>
+            <pre id="modal-request-body" class="bg-light p-3 rounded" style="max-height: 200px; overflow-y: auto;"></pre>
+          </div>
+          
+          <div class="mt-4">
+            <h6>Response Headers</h6>
+            <pre id="modal-response-headers" class="bg-light p-3 rounded" style="max-height: 200px; overflow-y: auto;"></pre>
+          </div>
+          
+          <div class="mt-4">
+            <h6>Response Body</h6>
+            <pre id="modal-response-body" class="bg-light p-3 rounded" style="max-height: 200px; overflow-y: auto;"></pre>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  {% include "includes/footer.html" %}
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+  // Search functionality
+  document.getElementById('search-logs').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#logs-table tbody tr');
+    
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      if (text.includes(searchTerm)) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  });
+  
+  // Log details modal functionality
+  document.querySelectorAll('[data-bs-toggle="modal"]').forEach(button => {
+    button.addEventListener('click', function() {
+      const logId = this.getAttribute('data-log-id');
+      
+      // In a real implementation, you would fetch the log details via AJAX
+      // For now, we'll use a placeholder implementation
+      // You can improve this by storing data attributes on the row or fetching via ID
+      
+      // Fallback placeholder data for demo (improved from original to be generic)
+      document.getElementById('modal-log-id').textContent = logId;
+      document.getElementById('modal-method').textContent = 'GET';
+      document.getElementById('modal-url').textContent = 'https://api.example.com/test';
+      document.getElementById('modal-status').textContent = '200';
+      document.getElementById('modal-execution-time').textContent = '0.123s';
+      document.getElementById('modal-success').textContent = 'Success';
+      document.getElementById('modal-date').textContent = new Date().toLocaleString();
+      document.getElementById('modal-error').textContent = 'None';
+      
+      // Clear pre tags
+      document.getElementById('modal-request-headers').textContent = 'Coming soon...';
+      document.getElementById('modal-request-body').textContent = 'Coming soon...';
+      document.getElementById('modal-response-headers').textContent = 'Coming soon...';
+      document.getElementById('modal-response-body').textContent = 'Coming soon...';
+    });
+  });
+</script>
+{% endblock extra_js %}

@@ -1,0 +1,259 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-header pb-0">
+          <h6>API Testing Interface</h6>
+        </div>
+        <div class="card-body px-4 pt-2 pb-2">
+          <form id="api-test-form">
+            {% csrf_token %}
+            <div class="row mb-3">
+              <div class="col-lg-2 col-md-3 mb-3 mb-md-0">
+                <label for="method" class="form-label">Method</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fas fa-code"></i></span>
+                  <select class="form-control" id="method" name="method">
+                    <option value="GET">GET</option>
+                    <option value="POST">POST</option>
+                    <option value="PUT">PUT</option>
+                    <option value="PATCH">PATCH</option>
+                    <option value="DELETE">DELETE</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-lg-7 col-md-6 mb-3 mb-md-0">
+                <label for="endpoint" class="form-label">Endpoint URL</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fas fa-link"></i></span>
+                  <input type="url" class="form-control" id="endpoint" name="endpoint" placeholder="https://api.example.com/endpoint">
+                </div>
+              </div>
+              <div class="col-lg-3 col-md-3">
+                <label for="api-select" class="form-label">Use Saved API</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fas fa-bookmark"></i></span>
+                  <select class="form-control" id="api-select">
+                    <option value="">-- Select Saved API --</option>
+                    {% for api in apis %}
+                    <option value="{{ api.id }}" data-endpoint="{{ api.endpoint }}" data-method="{{ api.method }}">{{ api.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+            <div class="row mb-3">
+              <div class="col-md-12">
+                <label for="headers" class="form-label">Headers (JSON format)</label>
+                <textarea class="form-control" id="headers" name="headers" rows="3" placeholder='{"Content-Type": "application/json", "Authorization": "Bearer token"}'></textarea>
+              </div>
+            </div>
+            
+            <div class="row mb-3">
+              <div class="col-md-12">
+                <label for="params" class="form-label">Query Parameters (JSON format)</label>
+                <textarea class="form-control" id="params" name="params" rows="2" placeholder='{"page": 1, "limit": 10}'></textarea>
+              </div>
+            </div>
+            
+            <div class="row mb-3">
+              <div class="col-md-12">
+                <label for="body" class="form-label">Request Body (JSON format)</label>
+                <textarea class="form-control" id="body" name="body" rows="5" placeholder='{"name": "test", "value": "data"}'></textarea>
+              </div>
+            </div>
+            
+            <div class="row mb-3">
+              <div class="col-md-12 d-flex gap-2">
+                <button type="submit" class="btn bg-gradient-primary mb-0" id="test-btn">
+                  <i class="fas fa-paper-plane me-2"></i>Test API
+                </button>
+                <button type="button" class="btn btn-outline-secondary mb-0" id="clear-btn">
+                  <i class="fas fa-eraser me-2"></i>Clear
+                </button>
+              </div>
+            </div>
+          </form>
+          
+          <div class="row">
+            <div class="col-md-12">
+              <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                  <h6>Test Results</h6>
+                  <div>
+                    <span class="badge bg-gradient-success" id="status-badge">Ready</span>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-lg-3 col-6 mb-4">
+                      <div class="info text-center">
+                        <p class="text-sm mb-0 text-capitalize font-weight-bold">Status Code</p>
+                        <h5 class="font-weight-bold mb-0" id="status-code">-</h5>
+                      </div>
+                    </div>
+                    <div class="col-lg-3 col-6 mb-4">
+                      <div class="info text-center">
+                        <p class="text-sm mb-0 text-capitalize font-weight-bold">Execution Time</p>
+                        <h5 class="font-weight-bold mb-0" id="execution-time">-</h5>
+                      </div>
+                    </div>
+                    <div class="col-lg-3 col-6 mb-4">
+                      <div class="info text-center">
+                        <p class="text-sm mb-0 text-capitalize font-weight-bold">Success</p>
+                        <h5 class="font-weight-bold mb-0" id="success-status">-</h5>
+                      </div>
+                    </div>
+                    <div class="col-lg-3 col-6 mb-4">
+                      <div class="info text-center">
+                        <p class="text-sm mb-0 text-capitalize font-weight-bold">Log ID</p>
+                        <h5 class="font-weight-bold mb-0" id="log-id">-</h5>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="mt-4">
+                    <h6>Response Headers</h6>
+                    <pre id="response-headers" class="bg-light p-3 rounded" style="max-height: 200px; overflow-y: auto;"></pre>
+                  </div>
+                  
+                  <div class="mt-4">
+                    <h6>Response Body</h6>
+                    <pre id="response-body" class="bg-light p-3 rounded" style="max-height: 400px; overflow-y: auto;"></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% include "includes/footer.html" %}
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+  // Add event listeners
+  document.getElementById('api-test-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Get form data
+    const method = document.getElementById('method').value;
+    const endpoint = document.getElementById('endpoint').value;
+    
+    let headers = {};
+    try {
+      headers = JSON.parse(document.getElementById('headers').value) || {};
+    } catch(e) {
+      alert('Invalid JSON in headers');
+      return;
+    }
+    
+    let params = {};
+    try {
+      params = JSON.parse(document.getElementById('params').value) || {};
+    } catch(e) {
+      alert('Invalid JSON in parameters');
+      return;
+    }
+    
+    let body = null;
+    try {
+      body = JSON.parse(document.getElementById('body').value) || null;
+    } catch(e) {
+      alert('Invalid JSON in request body');
+      return;
+    }
+    
+    // Show loading state
+    const testBtn = document.getElementById('test-btn');
+    testBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+    testBtn.disabled = true;
+    
+    // Prepare data for API request
+    const requestData = {
+      method: method,
+      endpoint: endpoint,
+      headers: headers,
+      params: params,
+      body: body
+    };
+    
+    // Make the API request
+    fetch('/api/apis/test_external/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+      },
+      body: JSON.stringify(requestData)
+    })
+    .then(response => response.json())
+    .then(data => {
+      // Update the UI with results
+      document.getElementById('status-code').textContent = data.status;
+      document.getElementById('execution-time').textContent = data.execution_time ? data.execution_time.toFixed(3) + 's' : 'N/A';
+      document.getElementById('success-status').textContent = data.is_success ? 'Yes' : 'No';
+      document.getElementById('log-id').textContent = data.log_id || 'N/A';
+      document.getElementById('response-headers').textContent = JSON.stringify(data.headers || {}, null, 2);
+      document.getElementById('response-body').textContent = JSON.stringify(JSON.parse(data.body), null, 2);
+      
+      // Update status badge
+      const statusBadge = document.getElementById('status-badge');
+      if (data.is_success) {
+        statusBadge.className = 'badge bg-gradient-success';
+        statusBadge.textContent = 'Success';
+      } else {
+        statusBadge.className = 'badge bg-gradient-danger';
+        statusBadge.textContent = data.error ? 'Error' : 'Failed';
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('An error occurred while testing the API');
+    })
+    .finally(() => {
+      // Reset button
+      testBtn.innerHTML = 'Test API';
+      testBtn.disabled = false;
+    });
+  });
+  
+  // Clear form
+  document.getElementById('clear-btn').addEventListener('click', function() {
+    document.getElementById('method').value = 'GET';
+    document.getElementById('endpoint').value = '';
+    document.getElementById('headers').value = '';
+    document.getElementById('params').value = '';
+    document.getElementById('body').value = '';
+    
+    // Clear results
+    document.getElementById('status-code').textContent = '-';
+    document.getElementById('execution-time').textContent = '-';
+    document.getElementById('success-status').textContent = '-';
+    document.getElementById('log-id').textContent = '-';
+    document.getElementById('response-headers').textContent = '';
+    document.getElementById('response-body').textContent = '';
+    
+    const statusBadge = document.getElementById('status-badge');
+    statusBadge.className = 'badge bg-gradient-success';
+    statusBadge.textContent = 'Ready';
+  });
+  
+  // Populate form when saved API is selected
+  document.getElementById('api-select').addEventListener('change', function() {
+    const selectedOption = this.options[this.selectedIndex];
+    if (selectedOption.value) {
+      document.getElementById('endpoint').value = selectedOption.getAttribute('data-endpoint');
+      document.getElementById('method').value = selectedOption.getAttribute('data-method');
+    }
+  });
+</script>
+{% endblock extra_js %}

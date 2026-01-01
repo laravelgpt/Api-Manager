@@ -1,0 +1,46 @@
+{% load i18n static %}
+{% block extrastyle %}
+    <link rel="stylesheet" type="text/css" href="{% static "assets/css/forms.css" %}">
+{% endblock %}
+
+{% if cl.search_fields %}
+    <div class="{{ direction.panel }}">
+        <form id="changelist-search" method="get" class="mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="input-group flex-fill" style="max-width: 400px;">
+                    <span class="input-group-text">
+                        <i class="fas fa-search px-2"></i>
+                    </span>
+                    <input type="text" class="form-control" name="{{ search_var }}" value="{{ cl.query }}" id="searchbar" placeholder="{% trans 'Search' %}">
+                    <button class="btn bg-gradient-primary mb-0" type="submit">Search</button>
+                </div>
+                
+                <div class="flex-shrink-0">
+                    {% if show_result_count %}
+                        <span class="text-sm text-muted">
+                            {% blocktrans count counter=cl.result_count %}
+                                {{ counter }} result
+                            {% plural %}
+                                {{ counter }} results
+                            {% endblocktrans %}
+                            (<a href="?{% if cl.is_popup %}_popup=1{% endif %}" class="text-info font-weight-bold">
+                                {% if cl.show_full_result_count %}
+                                    {% blocktrans with full_result_count=cl.full_result_count %}
+                                        {{ full_result_count }} total
+                                    {% endblocktrans %}
+                                {% else %}
+                                    {% trans "Show all" %}
+                                {% endif %}
+                            </a>)
+                        </span>
+                    {% endif %}
+                    {% for pair in cl.params.items %}
+                        {% if pair.0 != search_var %}
+                            <input type="hidden" name="{{ pair.0 }}" value="{{ pair.1 }}">
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </form>
+    </div>
+{% endif %}

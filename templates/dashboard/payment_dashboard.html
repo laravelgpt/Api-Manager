@@ -1,0 +1,310 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
+      <div class="card">
+        <div class="card-body p-3">
+          <div class="row">
+            <div class="col-8">
+              <div class="numbers">
+                <p class="text-sm mb-0 text-uppercase font-weight-bold">Total Payments</p>
+                <h5 class="font-weight-bolder">
+                  {{ total_payments }}
+                </h5>
+                <p class="mb-0">
+                  <span class="text-success text-sm font-weight-bolder">+{{ successful_payments }}</span> successful
+                </p>
+              </div>
+            </div>
+            <div class="col-4 text-end">
+              <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                <i class="ni ni-money-coins text-lg opacity-10" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
+      <div class="card">
+        <div class="card-body p-3">
+          <div class="row">
+            <div class="col-8">
+              <div class="numbers">
+                <p class="text-sm mb-0 text-uppercase font-weight-bold">Crypto Payments</p>
+                <h5 class="font-weight-bolder">
+                  {{ total_crypto_payments }}
+                </h5>
+                <p class="mb-0 text-sm">
+                  <span class="text-success text-sm font-weight-bolder">+{{ successful_crypto_payments }}</span> successful
+                </p>
+              </div>
+            </div>
+            <div class="col-4 text-end">
+              <div class="icon icon-shape bg-gradient-info shadow text-center border-radius-md">
+                <i class="ni ni-bitcoin text-lg opacity-10" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
+      <div class="card">
+        <div class="card-body p-3">
+          <div class="row">
+            <div class="col-8">
+              <div class="numbers">
+                <p class="text-sm mb-0 text-uppercase font-weight-bold">Successful</p>
+                <h5 class="font-weight-bolder">
+                  {{ successful_payments }}
+                </h5>
+                <p class="mb-0 text-sm">
+                  <span class="text-success font-weight-bolder">+100%</span> than last month
+                </p>
+              </div>
+            </div>
+            <div class="col-4 text-end">
+              <div class="icon icon-shape bg-gradient-success shadow text-center border-radius-md">
+                <i class="ni ni-check-bold text-lg opacity-10" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-sm-6">
+      <div class="card">
+        <div class="card-body p-3">
+          <div class="row">
+            <div class="col-8">
+              <div class="numbers">
+                <p class="text-sm mb-0 text-uppercase font-weight-bold">Failed</p>
+                <h5 class="font-weight-bolder">
+                  {{ failed_payments }}
+                </h5>
+                <p class="mb-0 text-sm">
+                  <span class="text-danger font-weight-bolder">-2%</span> than last month
+                </p>
+              </div>
+            </div>
+            <div class="col-4 text-end">
+              <div class="icon icon-shape bg-gradient-danger shadow text-center border-radius-md">
+                <i class="ni ni-fat-remove text-lg opacity-10" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xl-3 col-sm-6 mt-4">
+      <div class="card">
+        <div class="card-body p-3">
+          <div class="row">
+            <div class="col-8">
+              <div class="numbers">
+                <p class="text-sm mb-0 text-uppercase font-weight-bold">Total Revenue</p>
+                <h5 class="font-weight-bolder">
+                  ${{ total_revenue|floatformat:2 }}
+                </h5>
+                <p class="mb-0 text-sm">
+                  <span class="text-success font-weight-bolder">+5%</span> than last month
+                </p>
+              </div>
+            </div>
+            <div class="col-4 text-end">
+              <div class="icon icon-shape bg-gradient-warning shadow text-center border-radius-md">
+                <i class="ni ni-world text-lg opacity-10" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="row mt-4">
+    <div class="col-lg-8 mb-lg-0 mb-4">
+      <div class="card">
+        <div class="card-header pb-0 p-3">
+          <div class="d-flex justify-content-between">
+            <h6 class="mb-2">Payment Gateways</h6>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-items-center">
+            <thead>
+              <tr>
+                <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Gateway</th>
+                <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Provider</th>
+                <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Status</th>
+                <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Test Mode</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for gateway in gateways %}
+              <tr>
+                <td>
+                  <div class="d-flex px-2 py-1">
+                    <div class="d-flex flex-column justify-content-center">
+                      <h6 class="mb-0 text-sm">{{ gateway.name }}</h6>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <p class="text-sm font-weight-bold mb-0">{{ gateway.provider }}</p>
+                </td>
+                <td class="align-middle text-sm">
+                  {% if gateway.is_active %}
+                  <span class="badge badge-sm bg-gradient-success">Active</span>
+                  {% else %}
+                  <span class="badge badge-sm bg-gradient-secondary">Inactive</span>
+                  {% endif %}
+                </td>
+                <td class="align-middle text-sm">
+                  {% if gateway.test_mode %}
+                  <span class="badge badge-sm bg-gradient-warning">Test</span>
+                  {% else %}
+                  <span class="badge badge-sm bg-gradient-info">Live</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+              {% for gateway in crypto_gateways %}
+              <tr>
+                <td>
+                  <div class="d-flex px-2 py-1">
+                    <div class="d-flex flex-column justify-content-center">
+                      <h6 class="mb-0 text-sm">{{ gateway.name }} (Crypto)</h6>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <p class="text-sm font-weight-bold mb-0">{{ gateway.provider }}</p>
+                </td>
+                <td class="align-middle text-sm">
+                  {% if gateway.is_active %}
+                  <span class="badge badge-sm bg-gradient-success">Active</span>
+                  {% else %}
+                  <span class="badge badge-sm bg-gradient-secondary">Inactive</span>
+                  {% endif %}
+                </td>
+                <td class="align-middle text-sm">
+                  {% if gateway.test_mode %}
+                  <span class="badge badge-sm bg-gradient-warning">Test</span>
+                  {% else %}
+                  <span class="badge badge-sm bg-gradient-info">Live</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-header pb-0 p-3">
+          <h6 class="mb-0">Recent Payments</h6>
+        </div>
+        <div class="card-body">
+          <div class="timeline timeline-one-side">
+            {% for payment in payments %}
+            <div class="timeline-block mb-3">
+              <span class="timeline-step">
+                {% if payment.status == 'completed' %}
+                <i class="ni ni-check-bold text-success text-gradient"></i>
+                {% elif payment.status == 'failed' %}
+                <i class="ni ni-fat-remove text-danger text-gradient"></i>
+                {% else %}
+                <i class="ni ni-bell-55 text-info text-gradient"></i>
+                {% endif %}
+              </span>
+              <div class="timeline-content">
+                <h6 class="text-dark text-sm font-weight-bold mb-0">{{ payment.customer_name }}</h6>
+                <p class="text-secondary font-weight-bold text-xs mt-1 mb-0">${{ payment.amount }} | {{ payment.status|title }}</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="row mt-4">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header pb-0">
+          <div class="d-flex align-items-center">
+            <h6 class="mb-0">All Payments</h6>
+          </div>
+        </div>
+        <div class="card-body px-0 pt-0 pb-2">
+          <div class="table-responsive p-0">
+            <table class="table align-items-center mb-0">
+              <thead>
+                <tr>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Customer</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Amount</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Gateway</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Status</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Date</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for payment in payments %}
+                <tr>
+                  <td>
+                    <div class="d-flex px-2 py-1">
+                      <div class="d-flex flex-column justify-content-center">
+                        <h6 class="mb-0 text-sm">{{ payment.customer_name }}</h6>
+                        <p class="text-xs text-secondary mb-0">{{ payment.customer_email }}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <p class="text-xs font-weight-bold mb-0">${{ payment.amount }}</p>
+                  </td>
+                  <td>
+                    <p class="text-xs font-weight-bold mb-0">{{ payment.gateway.name }}</p>
+                  </td>
+                  <td>
+                    <div class="ms-4">
+                      {% if payment.status == 'completed' %}
+                      <span class="badge badge-sm bg-gradient-success">Completed</span>
+                      {% elif payment.status == 'failed' %}
+                      <span class="badge badge-sm bg-gradient-danger">Failed</span>
+                      {% elif payment.status == 'pending' %}
+                      <span class="badge badge-sm bg-gradient-warning">Pending</span>
+                      {% else %}
+                      <span class="badge badge-sm bg-gradient-secondary">{{ payment.status|title }}</span>
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td>
+                    <span class="text-secondary text-xs font-weight-bold">{{ payment.created_at|date:"M d, Y" }}</span>
+                  </td>
+                  <td class="align-middle">
+                    <a href="javascript:;" class="text-secondary font-weight-bold text-xs" data-toggle="tooltip" data-original-title="Edit payment">
+                      View
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  {% include "includes/footer.html" %}
+</div>
+{% endblock content %}

@@ -1,0 +1,35 @@
+{% load i18n admin_urls static %}
+{% block extrastyle %}
+    <link rel="stylesheet" type="text/css" href="{% static "assets/css/forms.css" %}">
+{% endblock %}
+
+<div class="card submit_btn mt-4 shadow-sm border-radius-lg">
+    <div class="card-body d-flex flex-wrap gap-2 justify-content-end">
+        {% block submit-row %}
+            {% if show_delete_link and original %}
+                {% url opts|admin_urlname:'delete' original.pk|admin_urlquote as delete_url %}
+                <a href="{% add_preserved_filters delete_url %}" class="btn btn-outline-danger mb-0 me-auto">{% trans "Delete" %}</a>
+            {% endif %}
+
+            {% if show_close %}
+                <a href="{% url opts|admin_urlname:'changelist' %}" class="btn btn-light mb-0">{% trans 'Close' %}</a>
+            {% endif %}
+
+            {% if show_save_and_continue %}
+                <button type="submit" name="_continue" class="btn bg-gradient-warning mb-0">{% if can_change %}{% trans 'Save and continue editing' %}{% else %}{% trans 'Save and view' %}{% endif %}</button>
+            {% endif %}
+
+            {% if show_save_and_add_another %}
+                <button type="submit" name="_addanother" class="btn bg-gradient-info mb-0">{% trans 'Save and add another' %}</button>
+            {% endif %}
+
+            {% if show_save_as_new %}
+                <button type="submit" name="_saveasnew" class="btn bg-gradient-success mb-0">{% trans 'Save as new' %}</button>
+            {% endif %}
+
+            {% if show_save %}
+                <button type="submit" name="_save" class="btn bg-gradient-primary mb-0">{% trans 'Save' %}</button>
+            {% endif %}
+        {% endblock %}
+    </div>
+</div>

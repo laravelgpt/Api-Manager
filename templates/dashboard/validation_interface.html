@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>API Key Validation - API Manager</title>
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+  <link href="../static/soft-ui/assets/css/nucleo-icons.css" rel="stylesheet" />
+  <link href="../static/soft-ui/assets/css/nucleo-svg.css" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/42d5adcbca.js" crossorigin="anonymous"></script>
+  <link id="pagestyle" href="../static/soft-ui/assets/css/soft-ui-dashboard.css?v=1.0.7" rel="stylesheet" />
+  <link href="{% static 'custom/animations.css' %}" rel="stylesheet" />
+</head>
+
+<body class="g-sidenav-show bg-gray-100">
+  <div class="container-fluid py-4">
+    <div class="row">
+      <div class="col-12">
+        <div class="card mb-4">
+          <div class="card-header pb-0">
+            <h6>API Key Validation Interface</h6>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="apiKey" class="form-control-label">API Key</label>
+                  <input class="form-control" type="text" id="apiKey" placeholder="Enter API key to validate">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="endpoint" class="form-control-label">Endpoint</label>
+                  <select class="form-control" id="endpoint">
+                    <option value="">Select an endpoint</option>
+                    {% for endpoint in endpoints %}
+                    <option value="{{ endpoint.id }}">{{ endpoint.url }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12">
+                <button type="button" class="btn bg-gradient-primary">Validate API Key</button>
+              </div>
+            </div>
+            <div class="row mt-4">
+              <div class="col-12">
+                <div id="validationResult" class="alert alert-info" style="display: none;">
+                  <strong>Validation Result:</strong>
+                  <p id="resultText"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="{% static 'custom/effects.js' %}"></script>
+</body>
+</html>

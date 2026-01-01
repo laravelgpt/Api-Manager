@@ -1,0 +1,351 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+
+{% block content %}
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-lg-6 col-12">
+      <div class="row">
+    <div class="col-lg-6 col-md-6 col-12">
+      <div class="card">
+        <span class="mask bg-primary opacity-10 border-radius-lg"></span>
+        <div class="card-body p-3 position-relative">
+          <div class="row">
+            <div class="col-8 text-start">
+              <div class="icon icon-shape bg-white shadow text-center border-radius-2xl">
+                <i class="ni ni-circle-08 text-dark text-gradient text-lg opacity-10" aria-hidden="true"></i>
+              </div>
+              <h5 class="text-white font-weight-bolder mb-0 mt-3">
+                {{ total_users }}
+              </h5>
+              <span class="text-white text-sm">Total Users</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6 col-md-6 col-12 mt-4 mt-md-0">
+      <div class="card">
+        <span class="mask bg-dark opacity-10 border-radius-lg"></span>
+        <div class="card-body p-3 position-relative">
+          <div class="row">
+            <div class="col-8 text-start">
+              <div class="icon icon-shape bg-white shadow text-center border-radius-2xl">
+                <i class="ni ni-active-40 text-dark text-gradient text-lg opacity-10" aria-hidden="true"></i>
+              </div>
+              <h5 class="text-white font-weight-bolder mb-0 mt-3">
+                {{ total_api_logs }}
+              </h5>
+              <span class="text-white text-sm">Total API Logs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row mt-4">
+    <div class="col-lg-6 col-md-6 col-12">
+      <div class="card">
+        <span class="mask bg-dark opacity-10 border-radius-lg"></span>
+        <div class="card-body p-3 position-relative">
+          <div class="row">
+            <div class="col-8 text-start">
+              <div class="icon icon-shape bg-white shadow text-center border-radius-2xl">
+                <i class="ni ni-cart text-dark text-gradient text-lg opacity-10" aria-hidden="true"></i>
+              </div>
+              <h5 class="text-white font-weight-bolder mb-0 mt-3">
+                ${{ total_revenue }}
+              </h5>
+              <span class="text-white text-sm">Total Revenue</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6 col-md-6 col-12 mt-4 mt-md-0">
+      <div class="card">
+        <span class="mask bg-dark opacity-10 border-radius-lg"></span>
+        <div class="card-body p-3 position-relative">
+          <div class="row">
+            <div class="col-8 text-start">
+              <div class="icon icon-shape bg-white shadow text-center border-radius-2xl">
+                <i class="ni ni-like-2 text-dark text-gradient text-lg opacity-10" aria-hidden="true"></i>
+              </div>
+              <h5 class="text-white font-weight-bolder mb-0 mt-3">
+                {{ active_subs }}
+              </h5>
+              <span class="text-white text-sm">Active Subscriptions</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="col-lg-6 col-12 mt-4 mt-lg-0">
+      <div class="card shadow h-100">
+        <div class="card-header pb-0 p-3">
+          <h6 class="mb-0">System Health</h6>
+        </div>
+        <div class="card-body pb-0 p-3">
+          <ul class="list-group">
+            <li class="list-group-item border-0 d-flex align-items-center px-0 mb-0">
+              <div class="w-100">
+                <div class="d-flex mb-2">
+                  <span class="me-2 text-sm font-weight-bold text-dark">Success Rate</span>
+                  <span class="ms-auto text-sm font-weight-bold">{{ success_rate }}%</span>
+                </div>
+                <div>
+                  <div class="progress progress-md">
+                    <div class="progress-bar bg-success w-{{ success_rate|floatformat:0 }}" role="progressbar" aria-valuenow="{{ success_rate }}" aria-valuemin="0" aria-valuemax="100"></div>
+                  </div>
+                </div>
+              </div>
+            </li>
+            <li class="list-group-item border-0 d-flex align-items-center px-0 mb-2">
+              <div class="w-100">
+                <div class="d-flex mb-2">
+                  <span class="me-2 text-sm font-weight-bold text-dark">Avg Response Time</span>
+                  <span class="ms-auto text-sm font-weight-bold">{{ avg_execution_time }}s</span>
+                </div>
+                <div>
+                  <div class="progress progress-md">
+                    <!-- heuristic: 1s is "full" bar for bad, but let's just show a static indicator or invert -->
+                    <div class="progress-bar bg-info" role="progressbar" style="width: {{ avg_time_percent }}%" aria-valuenow="{{ avg_time_percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="card-footer pt-0 p-3 d-flex align-items-center">
+          <div class="w-100">
+            <p class="text-sm">
+              System is running in <b>{% if debug %}Development{% else %}Production{% endif %}</b> mode.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card z-index-2">
+        <div class="card-header pb-0">
+          <h6>Requests Overview</h6>
+          <p class="text-sm">
+            <i class="fa fa-arrow-up text-success" aria-hidden="true"></i>
+            <span class="font-weight-bold">Last 7 Days</span>
+          </p>
+        </div>
+        <div class="card-body p-3">
+          <div class="chart">
+            <canvas id="chart-line" class="chart-canvas" height="300"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row my-4">
+    <div class="col-lg-8 col-md-6 mb-md-0 mb-4">
+      <div class="card">
+        <div class="card-header pb-0">
+          <div class="row">
+            <div class="col-lg-6 col-7">
+              <h6>Recent API Logs</h6>
+              <p class="text-sm mb-0">
+                <i class="fa fa-check text-info" aria-hidden="true"></i>
+                <span class="font-weight-bold ms-1">{{ total_api_logs }} total</span> logs
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="card-body px-0 pb-2">
+          <div class="table-responsive">
+            <table class="table align-items-center mb-0">
+              <thead>
+                <tr>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">API Name</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Method</th>
+                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Status</th>
+                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Time</th>
+                  <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for log in logs %}
+                <tr>
+                  <td>
+                    <div class="d-flex px-2 py-1">
+                      <div class="d-flex flex-column justify-content-center">
+                        <h6 class="mb-0 text-sm">{{ log.api.name }}</h6>
+                        <p class="text-xs text-secondary mb-0">{{ log.request_url }}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="avatar-group mt-2">
+                         <span class="text-xs font-weight-bold">{{ log.request_method }}</span>
+                    </div>
+                  </td>
+                  <td class="align-middle text-center text-sm">
+                    {% if log.is_success %}
+                    <span class="badge badge-sm bg-gradient-success">Success</span>
+                    {% else %}
+                    <span class="badge badge-sm bg-gradient-danger">Failed</span>
+                    {% endif %}
+                  </td>
+                  <td class="align-middle text-center">
+                    <span class="text-secondary text-xs font-weight-bold">{{ log.execution_time|floatformat:3 }}s</span>
+                  </td>
+                  <td class="align-middle text-center">
+                    <span class="text-xs font-weight-bold">{{ log.created_at|date:"M d, H:i" }}</span>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center p-4">No API logs found.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+      <div class="card h-100">
+        <div class="card-header pb-0">
+          <h6>Recent Errors</h6>
+          <p class="text-sm">
+            <i class="fa fa-exclamation-circle text-danger" aria-hidden="true"></i>
+            <span class="font-weight-bold">Latest 5</span> failed requests
+          </p>
+        </div>
+        <div class="card-body p-3">
+          <div class="timeline timeline-one-side">
+            {% for error in errors %}
+            <div class="timeline-block mb-3">
+              <span class="timeline-step">
+                <i class="ni ni-bell-55 text-danger text-gradient"></i>
+              </span>
+              <div class="timeline-content">
+                <h6 class="text-dark text-sm font-weight-bold mb-0">{{ error.error_message|truncatechars:30|default:"Unknown Error" }}</h6>
+                <p class="text-secondary font-weight-bold text-xs mt-1 mb-0">{{ error.created_at|date:"M d, H:i" }} - {{ error.request_url|truncatechars:20 }}</p>
+              </div>
+            </div>
+            {% empty %}
+            <div class="timeline-block mb-3">
+              <span class="timeline-step">
+                <i class="ni ni-check-bold text-success text-gradient"></i>
+              </span>
+              <div class="timeline-content">
+                <h6 class="text-dark text-sm font-weight-bold mb-0">No recent errors</h6>
+                <p class="text-secondary font-weight-bold text-xs mt-1 mb-0">System healthy</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  {% include "includes/footer.html" %}
+</div>
+
+{% endblock content %}
+
+
+{% block extra_js %}
+<script src="{% static "assets/js/plugins/chartjs.min.js" %}"></script>
+<script>
+  var ctx2 = document.getElementById("chart-line").getContext("2d");
+
+  var gradientStroke1 = ctx2.createLinearGradient(0, 230, 0, 50);
+
+  gradientStroke1.addColorStop(1, 'rgba(203,12,159,0.2)');
+  gradientStroke1.addColorStop(0.2, 'rgba(72,72,176,0.0)');
+  gradientStroke1.addColorStop(0, 'rgba(203,12,159,0)'); //purple colors
+
+  new Chart(ctx2, {
+    type: "line",
+    data: {
+      labels: {{ chart_labels|safe }},
+      datasets: [{
+          label: "Requests",
+          tension: 0.4,
+          borderWidth: 0,
+          pointRadius: 0,
+          borderColor: "#cb0c9f",
+          borderWidth: 3,
+          backgroundColor: gradientStroke1,
+          fill: true,
+          data: {{ chart_data|safe }},
+          maxBarThickness: 6
+
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: false,
+        }
+      },
+      interaction: {
+        intersect: false,
+        mode: 'index',
+      },
+      scales: {
+        y: {
+          grid: {
+            drawBorder: false,
+            display: true,
+            drawOnChartArea: true,
+            drawTicks: false,
+            borderDash: [5, 5]
+          },
+          ticks: {
+            display: true,
+            padding: 10,
+            color: '#b2b9bf',
+            font: {
+              size: 11,
+              family: "Open Sans",
+              style: 'normal',
+              lineHeight: 2
+            },
+          }
+        },
+        x: {
+          grid: {
+            drawBorder: false,
+            display: false,
+            drawOnChartArea: false,
+            drawTicks: false,
+            borderDash: [5, 5]
+          },
+          ticks: {
+            display: true,
+            color: '#b2b9bf',
+            padding: 20,
+            font: {
+              size: 11,
+              family: "Open Sans",
+              style: 'normal',
+              lineHeight: 2
+            },
+          }
+        },
+      },
+    },
+  });
+</script>
+{% endblock extra_js %}
